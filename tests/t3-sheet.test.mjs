@@ -318,10 +318,20 @@ describe("checkSheet against a catalog", () => {
 
   test("a level line names neither Fable nor a reasoning level above xhigh", () => {
     expect(
-      check(["bug-fix hard: claudeAgent/claude-fable-5-2 effort=high", "bug-fix routine: codex/gpt-6.1-sol reasoningEffort=max"].join("\n")),
+      check(
+        [
+          "bug-fix hard: claudeAgent/claude-fable-5-2 effort=high",
+          "bug-fix routine: codex/gpt-6.1-sol reasoningEffort=max",
+          "bug-fix medium: claudeAgent/claude-opus-5-5 effort=ultracode",
+          "perf-issue hard: claudeAgent/claude-opus-5-5 agent=max",
+        ].join("\n"),
+      ),
     ).toEqual([
       "bug-fix hard: Fable runs outside a panel only when the user names it for a task, not by difficulty",
-      "bug-fix routine: reasoningEffort=max is above xhigh, which no role runs at",
+      "bug-fix routine: reasoningEffort=max is not a reasoning level at or below xhigh, which no role runs above",
+      "bug-fix medium: effort=ultracode is not a reasoning level at or below xhigh, which no role runs above",
+      "bug-fix medium: claudeAgent/claude-opus-5-5: effort=ultracode is not one of low, medium, high, xhigh, max",
+      'perf-issue hard: claudeAgent/claude-opus-5-5: no option "agent" (has effort, fastMode)',
     ]);
   });
 
