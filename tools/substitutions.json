@@ -829,6 +829,12 @@
       "files": "^skills/arena/SKILL\\.md$",
       "replacement": "then the next such entry, or skip the judge, and say so. With `dispatch confirm: on`, ask the user to confirm or change the judge before it launches, and before any of those fallbacks, unless you are a `delegate_task` child or run unattended. The judge still comes from a vendor other than the parent's: name the parent's vendor in the question, from `inheritedModel` or, without it, from what you know of your own model, and say which. A judge `delegate_task` rejects after that answer goes back to the user, never replaced on your own.",
       "rationale": "The T3 sheet's dispatch confirm line: Arena's cross-judge launch asks the user first"
+    },
+    {
+      "pattern": "Leave `target` unset, so it runs on this chat's model.",
+      "files": "^skills/how/SKILL\\.md$",
+      "replacement": "Leave `target` unset, so it runs on this chat's model. With `dispatch confirm: on` in the model sheet, ask the user to confirm or change that target first, per poteto-mode's Subagents section, unless you are a `delegate_task` child or run unattended.",
+      "rationale": "The T3 sheet's dispatch confirm line: How's research launch asks the user first, also when How runs without the session hook"
     }
   ],
   "denylist": [

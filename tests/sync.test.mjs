@@ -119,7 +119,7 @@ describe("applySubstitutions", () => {
     [
       "skills/how/SKILL.md",
       "Spawn one Task subagent with `subagent_type: generalPurpose` and `readonly: true` that explores and explains in one pass.",
-      'Spawn one `delegate_task` child with `role: "research"` that explores and explains in one pass. Leave `target` unset, so it runs on this chat\'s model.',
+      'Spawn one `delegate_task` child with `role: "research"` that explores and explains in one pass. Leave `target` unset, so it runs on this chat\'s model. With `dispatch confirm: on` in the model sheet, ask the user to confirm or change that target first, per poteto-mode\'s Subagents section, unless you are a `delegate_task` child or run unattended.',
     ],
     [
       "skills/reflect/SKILL.md",
