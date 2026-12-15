@@ -316,6 +316,15 @@ describe("checkSheet against a catalog", () => {
     ]);
   });
 
+  test("a level line names neither Fable nor a reasoning level above xhigh", () => {
+    expect(
+      check(["bug-fix hard: claudeAgent/claude-fable-5-2 effort=high", "bug-fix routine: codex/gpt-6.1-sol reasoningEffort=max"].join("\n")),
+    ).toEqual([
+      "bug-fix hard: Fable runs outside a panel only when the user names it for a task, not by difficulty",
+      "bug-fix routine: reasoningEffort=max is above xhigh, which no role runs at",
+    ]);
+  });
+
   test("only a code role takes levels, only the three named ones, and dispatch confirm is on or off", () => {
     expect(
       check(

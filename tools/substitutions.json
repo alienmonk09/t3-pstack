@@ -817,6 +817,18 @@
       "pattern": "# Transcripts dir: ~/.cursor/projects/<slugified-repo-path>/agent-transcripts.\nslug=$(printf '%s' \"$main_wt\" | sed 's#^/##; s#/#-#g')\ntranscripts=\"$HOME/.cursor/projects/$slug/agent-transcripts\"",
       "replacement": "# T3 keeps chats in threads, not files, so LAST_CHAT stays empty and the\n# playbook checks each thread's worktreePath instead.\ntranscripts=\"\"",
       "rationale": "Transcripts; Playbooks: Worktree cleanup. The script skips its scan when the directory is empty, and dropping the slug keeps it shellcheck-clean"
+    },
+    {
+      "pattern": "If a candidate produces no output, proceed with N-1 and note the dropout.",
+      "files": "^skills/arena/SKILL\\.md$",
+      "replacement": "If a candidate produces no output, proceed with N-1 and note the dropout.\n\nWith `dispatch confirm: on` in the model sheet, ask the user once before this fan-out, listing every seat about to launch with its provider, model, and reasoning level, per poteto-mode's Subagents section, unless you are a `delegate_task` child or run unattended. The user keeps, drops, or swaps seats. The seats that launch still span two model families, so ask again while an answer leaves one. A seat `delegate_task` rejects after that answer is asked about again, never replaced on your own.",
+      "rationale": "The T3 sheet's dispatch confirm line: the panel launch asks the user first, also when Arena or Interrogate runs without poteto-mode in the session"
+    },
+    {
+      "pattern": "then the next such entry, or skip the judge, and say so.",
+      "files": "^skills/arena/SKILL\\.md$",
+      "replacement": "then the next such entry, or skip the judge, and say so. With `dispatch confirm: on`, ask the user to confirm or change the judge before it launches, unless you are a `delegate_task` child or run unattended. The judge still comes from a vendor other than the parent's, and a judge `delegate_task` rejects after that answer is asked about again, never replaced on your own.",
+      "rationale": "The T3 sheet's dispatch confirm line: Arena's cross-judge launch asks the user first"
     }
   ],
   "denylist": [

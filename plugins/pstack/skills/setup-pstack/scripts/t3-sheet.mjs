@@ -20,6 +20,8 @@ import { fileURLToPath } from "node:url";
 const INHERIT = ["inherit-parent", "auto"];
 const HOOK_VALUES = ["on", "off"];
 const CONFIRM_VALUES = ["on", "off"];
+// Reasoning values above xhigh, which no role runs at, whatever the provider.
+const ABOVE_XHIGH = ["max", "ultra", "ultrathink", "persistent"];
 // The difficulty levels a code role's lines may name, easiest first. The chat
 // that dispatches picks the level the task needs, then that line's target.
 export const LEVELS = ["routine", "medium", "hard"];
@@ -176,7 +178,15 @@ function checkLevel(key, value, role, catalog) {
   } catch (err) {
     return [`${key}: ${err.message}`];
   }
-  return entry ? checkTarget(entry, catalog).map((p) => `${key}: ${p}`) : [];
+  if (!entry) return [];
+  const problems = [];
+  if (family(entry.model) === "claude-fable") {
+    problems.push(`${key}: Fable runs outside a panel only when the user names it for a task, not by difficulty`);
+  }
+  for (const [id, level] of Object.entries(entry.options)) {
+    if (ABOVE_XHIGH.includes(level)) problems.push(`${key}: ${id}=${level} is above xhigh, which no role runs at`);
+  }
+  return [...problems, ...checkTarget(entry, catalog).map((p) => `${key}: ${p}`)];
 }
 
 function checkTarget({ providerInstanceId, model, options }, catalog) {
