@@ -20,10 +20,12 @@ import { fileURLToPath } from "node:url";
 const INHERIT = ["inherit-parent", "auto"];
 const HOOK_VALUES = ["on", "off"];
 const CONFIRM_VALUES = ["on", "off"];
-// The reasoning options a level line may set, and the values at or below
-// xhigh, the ceiling no role runs above, whatever the provider.
-const REASONING_OPTIONS = ["effort", "reasoningEffort", "thought_level", "thinking_level", "variant"];
+// A level line runs at xhigh or below, the ceiling no role runs above. A
+// reasoning option takes only the values up to it; an OpenCode variant is a
+// free name, so only the names above it are refused.
+const REASONING_OPTIONS = ["effort", "reasoningEffort", "thought_level", "thinking_level"];
 const UP_TO_XHIGH = ["none", "minimal", "low", "medium", "high", "xhigh"];
+const VARIANTS_ABOVE_XHIGH = ["max", "ultra", "ultracode", "ultrathink", "persistent"];
 // The difficulty levels a code role's lines may name, easiest first. The chat
 // that dispatches picks the level the task needs, then that line's target.
 export const LEVELS = ["routine", "medium", "hard"];
@@ -186,7 +188,7 @@ function checkLevel(key, value, role, catalog) {
     problems.push(`${key}: Fable runs outside a panel only when the user names it for a task, not by difficulty`);
   }
   for (const [id, level] of Object.entries(entry.options)) {
-    if (REASONING_OPTIONS.includes(id) && !UP_TO_XHIGH.includes(level)) {
+    if (REASONING_OPTIONS.includes(id) ? !UP_TO_XHIGH.includes(level) : id === "variant" && VARIANTS_ABOVE_XHIGH.includes(level)) {
       problems.push(`${key}: ${id}=${level} is not a reasoning level at or below xhigh, which no role runs above`);
     }
   }

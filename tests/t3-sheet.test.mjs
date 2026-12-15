@@ -324,6 +324,8 @@ describe("checkSheet against a catalog", () => {
           "bug-fix routine: codex/gpt-6.1-sol reasoningEffort=max",
           "bug-fix medium: claudeAgent/claude-opus-5-5 effort=ultracode",
           "perf-issue hard: claudeAgent/claude-opus-5-5 agent=max",
+          "hillclimb routine: opencode/opencode-go/deepseek-v4.1-flash variant=fast",
+          "hillclimb hard: opencode/opencode-go/deepseek-v4.1-flash variant=max",
         ].join("\n"),
       ),
     ).toEqual([
@@ -332,6 +334,9 @@ describe("checkSheet against a catalog", () => {
       "bug-fix medium: effort=ultracode is not a reasoning level at or below xhigh, which no role runs above",
       "bug-fix medium: claudeAgent/claude-opus-5-5: effort=ultracode is not one of low, medium, high, xhigh, max",
       'perf-issue hard: claudeAgent/claude-opus-5-5: no option "agent" (has effort, fastMode)',
+      'hillclimb routine: opencode/opencode-go/deepseek-v4.1-flash: no provider instance "opencode" in this T3',
+      "hillclimb hard: variant=max is not a reasoning level at or below xhigh, which no role runs above",
+      'hillclimb hard: opencode/opencode-go/deepseek-v4.1-flash: no provider instance "opencode" in this T3',
     ]);
   });
 
