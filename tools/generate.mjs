@@ -256,6 +256,8 @@ export function parseModels(raw, skillExists) {
       labels.add(label);
     }
     if (!TIERS.includes(role.tier)) fail(`role "${role.role}" names tier "${role.tier}", which tiers does not define`);
+    if (role.levels !== undefined && role.levels !== true) fail(`role "${role.role}": "levels" is true or absent`);
+    if (role.levels && LIST_TIERS.includes(role.tier)) fail(`role "${role.role}" takes a list, so it cannot carry difficulty levels`);
     if (!skillExists(role.skill)) fail(`role "${role.role}" names skill "${role.skill}", which has no SKILL.md`);
   }
   if (!Array.isArray(raw.retired)) fail('"retired" must be a list');

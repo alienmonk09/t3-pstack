@@ -2,7 +2,7 @@
   "pstack": {
     "plugins/pstack/skills/poteto-mode/SKILL.md": {
       "kind": "policy",
-      "why": "Carries four rules from Michael Denyer's pstack-claude in T3 wording: load a managed platform's skill before deploying, stop an abandoned agent whose writes could overlap its replacement's with task_cancel and confirm with task_status that it stopped, which Autopilot-full's immediate replacement of a stuck agent overrides, keep a review gate closed while no independent reviewer can run, and keep the todolist in .audit/<task-slug>.todo.md when the session has no task tool.",
+      "why": "Carries four rules from Michael Denyer's pstack-claude in T3 wording: load a managed platform's skill before deploying, stop an abandoned agent whose writes could overlap its replacement's with task_cancel and confirm with task_status that it stopped, which Autopilot-full's immediate replacement of a stuck agent overrides, keep a review gate closed while no independent reviewer can run, and keep the todolist in .audit/<task-slug>.todo.md when the session has no task tool. It also adds the difficulty levels and dispatch confirmation that a code role's level lines and the sheet's dispatch confirm line set.",
       "since": "2.0.0-rc.2",
       "upstream": "not-proposed"
     },
@@ -92,7 +92,7 @@
     },
     "plugins/pstack/skills/setup-pstack/SKILL.md": {
       "kind": "port-feature",
-      "why": "Writes the T3 model sheet from orchestrator_capabilities targets and checks it with t3-sheet.mjs, in place of Cursor's always-applied .mdc rule built from model slugs. Steps 7 and 8 open the generator's SKILL.md by its path from this file instead of invoking it, since on Claude Code the Skill tool refuses a skill with disable-model-invocation, a conflict Eric Litman's open-pstack recorded in its 0.15.29 sync (#234).",
+      "why": "Writes the T3 model sheet from orchestrator_capabilities targets and checks it with t3-sheet.mjs, in place of Cursor's always-applied .mdc rule built from model slugs. Steps 7 and 8 open the generator's SKILL.md by its path from this file instead of invoking it, since on Claude Code the Skill tool refuses a skill with disable-model-invocation, a conflict Eric Litman's open-pstack recorded in its 0.15.29 sync (#234). Step 3(e) offers a code role's level lines and the dispatch confirm line, and steps 2, 3(b), and 5 keep them.",
       "since": "2.0.0-rc.1",
       "upstream": "not-proposed"
     }

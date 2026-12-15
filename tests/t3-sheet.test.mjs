@@ -286,6 +286,54 @@ describe("checkSheet against a catalog", () => {
     expect(check("strongest judgment: provider-gone/model-gone\narchitect runners: provider-gone/model-gone")).toEqual([]);
   });
 
+  test("a code role takes a routine, medium, and hard line, each on any provider", () => {
+    const sheet = [
+      "feature, refactoring: claudeAgent/claude-opus-5-5 effort=high",
+      "feature, refactoring routine: grok/grok-4.7 reasoningEffort=high",
+      "feature, refactoring medium: claudeAgent/claude-opus-5-5 effort=medium",
+      "feature, refactoring hard: codex/gpt-6.1-sol reasoningEffort=xhigh",
+      "bug-fix routine: inherit-parent",
+      "dispatch confirm: on",
+    ];
+    expect(check(sheet.join("\n"))).toEqual([]);
+  });
+
+  test("a level line is checked against the catalog, takes one entry, and is set once", () => {
+    expect(
+      check(
+        [
+          "bug-fix routine: grok/grok-9",
+          "perf-issue hard: grok/grok-4.7, codex/gpt-6.1-sol",
+          "hillclimb medium: grok/grok-4.7 effort=high",
+          "hillclimb medium: grok/grok-4.7",
+        ].join("\n"),
+      ),
+    ).toEqual([
+      'bug-fix routine: grok/grok-9: "grok" does not list model "grok-9"',
+      "perf-issue hard: takes one entry, not a list",
+      'hillclimb medium: grok/grok-4.7: no option "effort" (has reasoningEffort)',
+      '"hillclimb medium" appears twice; only one line may set it',
+    ]);
+  });
+
+  test("only a code role takes levels, only the three named ones, and dispatch confirm is on or off", () => {
+    expect(
+      check(
+        [
+          "judgment and prose hard: grok/grok-4.7",
+          "swarm workers routine: grok/grok-4.7",
+          "feature, refactoring easy: grok/grok-4.7",
+          "dispatch confirm: yes",
+        ].join("\n"),
+      ),
+    ).toEqual([
+      "judgment and prose hard: judgment and prose takes no difficulty levels",
+      "swarm workers routine: swarm workers takes no difficulty levels",
+      '"feature, refactoring easy" is not a pstack role',
+      'dispatch confirm: "yes" is not on or off',
+    ]);
+  });
+
   test("default effort, an unknown role, and a bad hook value fail; headings and blank lines pass", () => {
     expect(check("# Sheet\n\ndefault effort: session\nhow critics: grok/grok-4.7\nsession hook: of")).toEqual([
       "default effort: T3 entries carry their own options; delete this line",
@@ -319,6 +367,11 @@ describe("t3-sheet.mjs CLI", () => {
 
   test("exits 0 on a sheet that dispatches", () => {
     expect(run(script, "bug-fix: grok/grok-4.7 reasoningEffort=xhigh\n").status).toBe(0);
+  }, CLI_TIMEOUT);
+
+  test("exits 0 on a sheet with level lines and dispatch confirm", () => {
+    const sheet = "bug-fix routine: grok/grok-4.7 reasoningEffort=high\nbug-fix hard: claudeAgent/claude-opus-5-5 effort=xhigh\ndispatch confirm: off\n";
+    expect(run(script, sheet).status).toBe(0);
   }, CLI_TIMEOUT);
 });
 

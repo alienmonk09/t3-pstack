@@ -2,7 +2,10 @@
 // The T3 override sheet: one `<role>: <entry>` line per role, or a
 // comma-separated list for a panel role. An entry is
 // `<providerInstanceId>/<modelId>` plus `<optionId>=<value>` pairs, or
-// `inherit-parent` (alias `auto`). An entry maps one to one onto a
+// `inherit-parent` (alias `auto`). A role models.json marks with `levels` may
+// also carry `<role> routine`, `<role> medium`, and `<role> hard` lines, one
+// entry each on any provider, and `dispatch confirm: on` or `off` asks the
+// user to confirm each such dispatch. An entry maps one to one onto a
 // `delegate_task` target, so this file is the only place the grammar lives:
 // the generator checks the models.json tiers with it, and setup-pstack checks
 // a sheet against the live `orchestrator_capabilities` catalog with it.
@@ -16,6 +19,10 @@ import { fileURLToPath } from "node:url";
 
 const INHERIT = ["inherit-parent", "auto"];
 const HOOK_VALUES = ["on", "off"];
+const CONFIRM_VALUES = ["on", "off"];
+// The difficulty levels a code role's lines may name, easiest first. The chat
+// that dispatches picks the level the task needs, then that line's target.
+export const LEVELS = ["routine", "medium", "hard"];
 
 // Throws on a malformed entry; returns null for an inherit alias.
 export function parseEntry(text) {
@@ -86,11 +93,20 @@ export function checkSheet(sheet, { roles, defaults, catalog, retired = [] }) {
       continue;
     }
     if (retired.includes(key)) continue;
-    const canonical = byRole.get(key)?.role ?? key;
+    const level = levelOf(key, byRole);
+    const canonical = level ? `${level.role.role} ${level.name}` : (byRole.get(key)?.role ?? key);
     if (seen.has(canonical)) problems.push(`"${key}" appears twice; only one line may set it`);
     seen.add(canonical);
     if (key === "session hook") {
       if (!HOOK_VALUES.includes(value)) problems.push(`session hook: "${value}" is not on or off`);
+      continue;
+    }
+    if (key === "dispatch confirm") {
+      if (!CONFIRM_VALUES.includes(value)) problems.push(`dispatch confirm: "${value}" is not on or off`);
+      continue;
+    }
+    if (level) {
+      problems.push(...checkLevel(key, value, level.role, catalog));
       continue;
     }
     if (key === "default effort") {
@@ -136,6 +152,31 @@ export function checkSheet(sheet, { roles, defaults, catalog, retired = [] }) {
     }
   }
   return problems;
+}
+
+// A `<role> <level>` key, under any label the sheet may use for the role, as
+// `{ role, name }`; null for any other key.
+function levelOf(key, byRole) {
+  for (const name of LEVELS) {
+    const suffix = ` ${name}`;
+    const role = key.endsWith(suffix) ? byRole.get(key.slice(0, -suffix.length)) : undefined;
+    if (role) return { role, name };
+  }
+  return null;
+}
+
+// A level line takes one entry, on a role models.json marks with `levels`. Its
+// provider and family are free: the level, not the role's line, picks them.
+function checkLevel(key, value, role, catalog) {
+  if (!role.levels) return [`${key}: ${role.role} takes no difficulty levels`];
+  if (value.includes(",")) return [`${key}: takes one entry, not a list`];
+  let entry;
+  try {
+    entry = parseEntry(value);
+  } catch (err) {
+    return [`${key}: ${err.message}`];
+  }
+  return entry ? checkTarget(entry, catalog).map((p) => `${key}: ${p}`) : [];
 }
 
 function checkTarget({ providerInstanceId, model, options }, catalog) {
