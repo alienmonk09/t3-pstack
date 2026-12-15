@@ -81,6 +81,9 @@ describe("parseModels", () => {
       'models.json: role "arena runners" takes a list, so it cannot carry difficulty levels',
     );
     expect(parse((p) => (role(p, "bug-fix").levels = "yes"))).toThrow('models.json: role "bug-fix": "levels" is true or absent');
+    expect(parse((p) => (role(p, "judgment and prose").alias = "bug-fix hard"))).toThrow(
+      'models.json: role label "bug-fix hard" reads as the hard level line of "bug-fix"',
+    );
   });
 
   test("a role whose skill directory does not exist throws naming both", () => {

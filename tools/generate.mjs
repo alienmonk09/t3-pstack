@@ -42,7 +42,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { Type } from "typebox";
 import { Value } from "typebox/value";
 
-import { panelFamilies, parseEntry } from "../plugins/pstack/skills/setup-pstack/scripts/t3-sheet.mjs";
+import { LEVELS, panelFamilies, parseEntry } from "../plugins/pstack/skills/setup-pstack/scripts/t3-sheet.mjs";
 import { applyRegions, parseFrontmatter, ROUTED_SKILL, t3Regions } from "./derive-t3.mjs";
 import { FROZEN_HOOKS, hookDigest, INSTALL_RECORD, PLUGIN, SKILLS } from "./plugin.mjs";
 import { pathIsInside, validateSkillsTree, walk } from "./validate-skills.mjs";
@@ -259,6 +259,12 @@ export function parseModels(raw, skillExists) {
     if (role.levels !== undefined && role.levels !== true) fail(`role "${role.role}": "levels" is true or absent`);
     if (role.levels && LIST_TIERS.includes(role.tier)) fail(`role "${role.role}" takes a list, so it cannot carry difficulty levels`);
     if (!skillExists(role.skill)) fail(`role "${role.role}" names skill "${role.skill}", which has no SKILL.md`);
+  }
+  // A sheet reads `<label> <level>` as that role's level line, so no label may
+  // end in a level word after another label.
+  for (const label of labels) {
+    const clash = LEVELS.find((level) => label.endsWith(` ${level}`) && labels.has(label.slice(0, -level.length - 1)));
+    if (clash) fail(`role label "${label}" reads as the ${clash} level line of "${label.slice(0, -clash.length - 1)}"`);
   }
   if (!Array.isArray(raw.retired)) fail('"retired" must be a list');
   for (const label of raw.retired) if (labels.has(label)) fail(`"${label}" is both a role and retired`);
