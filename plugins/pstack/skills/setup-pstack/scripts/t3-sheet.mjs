@@ -5,7 +5,7 @@
 // `inherit-parent` (alias `auto`). A role models.json marks with `levels` may
 // also carry `<role> routine`, `<role> medium`, and `<role> hard` lines, one
 // entry each on any provider, and `dispatch confirm: on` or `off` asks the
-// user to confirm each such dispatch. An entry maps one to one onto a
+// user to confirm each such dispatch and each panel's seats. An entry maps one to one onto a
 // `delegate_task` target, so this file is the only place the grammar lives:
 // the generator checks the models.json tiers with it, and setup-pstack checks
 // a sheet against the live `orchestrator_capabilities` catalog with it.
