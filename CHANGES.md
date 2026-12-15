@@ -1,5 +1,13 @@
 # CHANGES
 
+## 3.1.0-jader.1 - Difficulty levels for code roles and dispatch confirm (fork)
+
+Fork release of alienmonk09/t3-pstack on top of 3.0.0. Install or update with `npx -y github:alienmonk09/t3-pstack update`.
+
+- A code role (`feature, refactoring`, `bug-fix`, `perf-issue`, `hillclimb`) may carry `<role> routine`, `<role> medium`, and `<role> hard` lines in the model sheet, one T3 entry each on any provider. The chat that dispatches judges the task and takes that level target.
+- `dispatch confirm: on` has the chat ask before each code role dispatch and before each arena or interrogate panel launch, except inside delegated children and in unattended runs.
+- `t3-sheet.mjs` checks the new lines, and `setup-pstack` offers and keeps them.
+
 ## 3.0.0 - Load pstack only on T3 launches
 
 **Upgrading from 2.11.1 to 3.0.0 requires one-time T3 setup on each machine.** Run `npx -y github:chhoumann/t3-pstack update`. The installer immediately retires verified global loaders and disables Codex’s plugin by default. A missing launch setting for an enabled instance with an available CLI produces `setup needed` and exit status 1. Disabled instances and missing CLIs get warnings with the lines to add before using them. New T3 chats will lack pstack wherever setup is incomplete. The installer never edits your T3 settings.
